@@ -26,7 +26,7 @@ MyWidget/
   preview.svg                                     the palette icon
   android/src/io/duddy/components/MyWidget.java   required
   ios/src/MyWidgetModule.swift                    optional
-  web/src/MyWidget.js                             optional
+  web/src/MyWidget.jsx                            optional
 ```
 
 **Android is authoritative.** The Java class declares the whole programmable surface with
@@ -58,7 +58,7 @@ platforms of dead code.
 <Steps>
   <Step>**Sign in.** `duddy login` opens a device sign-in and stores a token under `./.duddy/`. Add `.duddy/` to your `.gitignore` before you run it. It holds a real session.</Step>
   <Step>**Scaffold.** `duddy init MyWidget` writes a complete three-platform component that builds with zero edits. Start from it rather than an empty directory.</Step>
-  <Step>**Write the component.** Java first, then mirror every declared member on the Swift Model and the web class.</Step>
+  <Step>**Write the component.** Java first, then mirror every declared member on the Swift Model and in the web component.</Step>
   <Step>**Build.** `duddy build MyWidget` zips the sources, uploads them, and streams the remote build log back to your terminal.</Step>
   <Step>**Publish.** `duddy publish MyWidget` submits the built version for review.</Step>
   <Step>**Review.** A reviewer approves it, and the approved version is what buyers are offered.</Step>
@@ -98,8 +98,11 @@ rebuild never pulls a live component off the marketplace.
 
 ## Things that fail publishing
 
-- A member declared in Java with no matching member on the Swift Model or the web class.
-  Names and arity are checked on both; types are checked on Swift.
+- A member declared in Java with no matching member on the Swift Model, or no matching prop,
+  function or raised event in the web component. Names and arity are checked on both; types
+  are checked on Swift.
+- A web half written as a class in `MyWidget.js` for a component that draws. It must be a React
+  function component in `MyWidget.jsx`, the shape `duddy init` writes.
 - A missing `preview.svg`, or one that is not tintable. It must be a 24×24 viewBox using
   `stroke="currentColor"`: the builder paints it as a mask, so a hardcoded colour renders
   invisible.
