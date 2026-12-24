@@ -26,7 +26,7 @@ Every sensor starts switched off. Turn its **Enabled** property on when a screen
 
 Each sensor hands you readings two ways: an event that fires with each new value, and read-only properties that hold the latest one, such as LocationSensor's **Latitude**. The properties are blocks only; they do not appear in the properties panel.
 
-Only some sensors need a permission. Ask for it at the moment the person uses the feature, not when the app opens: see [Permissions](/getting-started/project-settings#permissions).
+Only some sensors need a permission. Ask for it at the moment the person uses the feature, not when the app opens: see [Permissions](/getting-started/project-settings#permissions). A step counter asks as its screen opens, because that is when the counting begins.
 
 | Component | Permission | How to ask |
 |---|---|---|
@@ -179,7 +179,7 @@ Pedometer has no web version, so it can be imported only once **Web** is off und
 - **Request Permission**: shows the system prompt for step counting. Call it before you turn **Enabled** on, both in the screen's **Initialize** event: the count starts when the person allows it. It fires no event: read **Permission Granted** afterwards.
 - **Reset**: starts the count again from zero.
 
-Because **Steps** starts from zero each time, a daily count needs a saved total: keep today's total in [AppStorage](/components/storage#appstorage) under today's date, and add the new steps each time **Step** fires.
+Because **Steps** starts from zero each time, a daily count needs a saved total: keep today's total in [AppStorage](/components/storage#appstorage) under today's date. Each time **Step** fires, add only the steps that are new: steps less the number you kept from the **Step** before. Set that kept number back to `0` wherever you turn **Enabled** on or call **Reset**.
 
 ## ProximitySensor
 
@@ -255,7 +255,7 @@ In **Scanned**, check whether **Content Kind** of value is `wifi`. If it is, sho
   <AccordionItem value="pedometer-zero" title="Pedometer stays at 0 steps">
     **Why:** the step permission was not granted, the phone has no step sensor, or **Enabled** is off.
 
-    **Fix:** call **Request Permission**, then check **Permission Granted** and **Available** before you turn **Enabled** on.
+    **Fix:** call **Request Permission** and turn **Enabled** on right after it, without waiting for the answer: the count starts when the person allows it. If it still stays at 0, read **Permission Granted** and **Available** and tell the person which of the two is missing.
   </AccordionItem>
   <AccordionItem value="not-web" title="This component is not built for Web, which this app targets. Turn Web off under Target platforms in Project settings, or choose another component.">
     **Why:** Pedometer and ProximitySensor have Android and iOS versions only, and the project still builds for the web. A project that never chose its targets builds for all three.
