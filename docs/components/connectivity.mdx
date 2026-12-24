@@ -23,9 +23,9 @@ None of them is in a new project. Add one with **Import component** at the foot 
 | [Biometric](#biometric) | Asks for the fingerprint or face unlock before showing something. | Logic only |
 | [OpenVPN](#openvpn) | Connects an OpenVPN tunnel from a profile. | Logic only |
 | [WireGuardVPN](#wireguardvpn) | Connects a WireGuard tunnel from a configuration. | Logic only |
-| [StripePayment](#stripepayment) | Stripe card checkout. Not usable yet. | Logic only |
-| [RazorpayPayment](#razorpaypayment) | Razorpay checkout. Not usable yet. | Logic only |
-| [PaypalPayment](#paypalpayment) | PayPal checkout. Not usable yet. | Logic only |
+| [StripePayment](#stripepayment) | Stripe card checkout. Needs a publishable key and your own server. | Logic only |
+| [RazorpayPayment](#razorpaypayment) | Razorpay checkout for cards, UPI and wallets. Needs a Key ID. | Logic only |
+| [PaypalPayment](#paypalpayment) | PayPal checkout. Needs a live client ID and your own server. | Logic only |
 
 ## HttpRequest
 
@@ -390,31 +390,31 @@ As with OpenVPN, the iOS app carries a network extension, and a private key type
 
 Take a card payment through Stripe's payment sheet, for an order your own server creates as a Stripe PaymentIntent.
 
-**Status:** not usable yet. StripePayment reads a Stripe publishable key from the project, and no setting in the designer stores one today. In a built app **Ready** stays false and **Pay** fails with "Stripe is not ready". The [Payments](/guides/logic/payments) guide covers the ways to take payments that work today.
+**Key:** enter your publishable key as **Stripe Publishable Key** under **Settings → Integrations → Payments** and build again. Without one, **Ready** stays false and **Pay** fails with "Stripe is not ready". With a key that begins with `pk_test_` no money moves and only Stripe's test cards work. Never enter a secret key: whatever you save there can be read by anyone who has your app. See [Payments](/guides/logic/payments).
 
 **Draws:** nothing (logic only) · **Platforms:** Android, iOS · **Android permissions:** `INTERNET`
 
-As designed, your server creates the PaymentIntent, the app passes its client secret to **Pay** (clientSecret), and the outcome arrives as **Succeeded** (paymentIntentId), **Cancelled** or **Failed** (message). **Amount**, **Currency** and **Description** are for display only; the charge is whatever your server's PaymentIntent says.
+Your server creates the PaymentIntent, the app passes its client secret to **Pay** (clientSecret), and the outcome arrives as **Succeeded** (paymentIntentId), **Cancelled** or **Failed** (message). **Amount**, **Currency** and **Description** are for display only; the charge is whatever your server's PaymentIntent says.
 
 ## RazorpayPayment
 
 Take a card, UPI or wallet payment through Razorpay's checkout, for an order your own server creates with Razorpay's Orders API.
 
-**Status:** not usable yet. RazorpayPayment reads a Razorpay Key ID from the project, and no setting in the designer stores one today, although its error message points to **Integrations**. In a built app **Ready** stays false and **Pay** fails with "Razorpay is not configured for this project." See [Payments](/guides/logic/payments) for what works today.
+**Key:** enter your Key ID as **Razorpay Key ID** under **Settings → Integrations → Payments** and build again. Without one, **Ready** stays false and **Pay** fails with "Razorpay is not configured for this project." With a key that begins with `rzp_test_` no money moves. The key secret belongs on your server, never in the app. See [Payments](/guides/logic/payments).
 
 **Draws:** nothing (logic only) · **Platforms:** Android, iOS · **Android permissions:** `INTERNET`, `ACCESS_NETWORK_STATE`
 
-As designed, the app sets **Amount** (in rupees, such as `149.50`), **Currency** (default `INR`) and **Description**, then calls **Pay** (orderId) with the order id from your server. The outcome arrives as **Succeeded** (paymentId), **Cancelled** or **Failed** (message); verify the payment on your server before you grant the order.
+The app sets **Amount** (in rupees, such as `149.50`), **Currency** (default `INR`) and **Description**, then calls **Pay** (orderId) with the order id from your server. A test key also takes an empty order id, so you can try the checkout before you have a server; a live key does not. The outcome arrives as **Succeeded** (paymentId), **Cancelled** or **Failed** (message); on iPhone, closing the checkout arrives as **Failed** too. Verify the payment on your server before you grant the order.
 
 ## PaypalPayment
 
 Approve a PayPal order that your own server created.
 
-**Status:** not usable yet. PaypalPayment reads a PayPal client ID from the project, and no setting in the designer stores one today. In a built app **Ready** stays false and **Pay** fails with "PayPal is not ready". See [Payments](/guides/logic/payments) for what works today.
+**Key:** enter the client ID of your live PayPal app as **PayPal Client ID** under **Settings → Integrations → Payments** and build again. Without one, **Ready** stays false and **Pay** fails with "PayPal is not ready". A sandbox ID does not work in a built app, so test with a small real order and refund it. See [Payments](/guides/logic/payments).
 
 **Draws:** nothing (logic only) · **Platforms:** Android, iOS · **Android permissions:** `INTERNET`
 
-As designed, the app calls **Pay** (orderId) with the order id from your server, and the outcome arrives as **Succeeded** (orderId), **Cancelled** or **Failed** (message). **Amount**, **Currency** and **Description** are for your own checkout screen; PayPal charges what your server put in the order.
+The app calls **Pay** (orderId) with the order id from your server, and the outcome arrives as **Succeeded** (orderId), **Cancelled** or **Failed** (message). **Amount**, **Currency** and **Description** are for your own checkout screen; PayPal charges what your server put in the order.
 
 ## Troubleshooting connectivity
 
