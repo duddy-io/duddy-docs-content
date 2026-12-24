@@ -41,7 +41,7 @@ Four tabs, one Save. Everything here is required before a store build makes sens
 
 - **Launcher icon**: a square PNG with no rounded corners. Duddy masks it per platform,
   so bake nothing into the corners yourself.
-- **Splash image**: fills the screen while the app starts.
+- **Splash image**: shown while the app starts, whole and as large as the screen allows. A PNG or a JPG.
 
 ### Danger zone
 
@@ -50,7 +50,7 @@ Archiving and deleting the project. Nothing here is part of an ordinary build.
 ## Theme
 
 A project's palette lives here as named colours rather than hex codes scattered across
-screens: components reference `primary`, `surface`, `onSurface` and the rest, so changing a
+screens: components reference `primary`, `background`, `onBackground` and the rest, so changing a
 brand colour is one edit instead of a search through every screen.
 
 You can keep several collections and switch a screen between them, build a palette out of

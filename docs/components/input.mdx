@@ -236,7 +236,7 @@ A row of tappable stars for collecting a rating, or for showing a score read-onl
 | **Rating** | 0 | How many stars are filled in. |
 | **Editable** | on | Off shows the rating without letting anyone change it. |
 | **Star Size** | 28 | The size of each star. Anything under 8 is raised to 8. |
-| **Filled Color**, **Empty Color** | amber, faint white | The filled and empty stars. |
+| **Filled Color**, **Empty Color** | amber, `neutral` | The filled and empty stars. |
 
 **Events**
 - **Rating Changed** (rating): the person tapped a star, with the new rating as a whole number of stars. Setting **Rating** from logic does not fire it.
@@ -312,7 +312,7 @@ Opens the system time dialog and reports the time the person chooses. It draws n
 
 | Property | Default | What it does |
 |---|---|---|
-| **Initial Hour**, **Initial Minute** | 9, 0 | The time the dialog opens on, with hours from 0 to 23. |
+| **Initial Hour**, **Initial Minute** | the current time | The time the dialog opens on, with hours from 0 to 23. |
 | **24 Hour** | off | Shows a 24-hour clock instead of AM and PM. |
 | **Format** | `hh:mm a` | How the chosen time is written out, such as `HH:mm`. |
 

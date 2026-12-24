@@ -79,6 +79,7 @@ platforms of dead code.
 | `duddy build <Name>` | Zip, upload, and stream the build log. `--increment` bumps the version first. |
 | `duddy bump` | Increment the patch version of changed components. |
 | `duddy publish <Name>` | Submit the built version for review. |
+| `duddy status <Name>` | Show where a component stands in review, and what a new version changes in its listing. |
 | `duddy release` | Build, publish and (with `-approve`) approve every component whose sources changed. |
 | `duddy version` | Print the CLI version. |
 
@@ -95,6 +96,9 @@ build, not after a rejection.
 
 While a new version is in review, the previously approved version stays on sale. A failed
 rebuild never pulls a live component off the marketplace.
+
+A new price, name, description or tag list waits for the same approval. Run `duddy status MyWidget`
+to see what buyers see today next to what the approval will put there.
 
 ## Things that fail publishing
 
