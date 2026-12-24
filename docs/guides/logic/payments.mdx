@@ -53,9 +53,9 @@ by each store; see Google Play's and Apple's guides to testing in-app purchases.
 </Steps>
 
 Grant items only in **Purchased** and **Purchase Restored**, never when the buy button is tapped.
-On iPhone, **Purchased** can also fire when the screen opens, for a purchase the store completed
-outside the checkout, such as one approved later. Make granting safe to repeat: check `productId`,
-then set "owned" to true rather than adding to a count twice.
+**Purchased** can also fire soon after the shop opens, for a purchase that was paid or approved
+later, outside the checkout, such as one paid in cash. Make granting safe to repeat: check
+`productId`, then set "owned" to true rather than adding to a count twice.
 
 ### Permanent unlocks and consumables together
 
