@@ -176,7 +176,7 @@ Pedometer has no web version, so it can be imported only once **Web** is off und
 - **Step** (steps): the count changed. steps is the running total since **Enabled** or **Reset**.
 
 **Functions**
-- **Request Permission**: shows the system prompt for step counting. Call it before you turn **Enabled** on. It fires no event: read **Permission Granted** afterwards.
+- **Request Permission**: shows the system prompt for step counting. Call it before you turn **Enabled** on, both in the screen's **Initialize** event: the count starts when the person allows it. It fires no event: read **Permission Granted** afterwards.
 - **Reset**: starts the count again from zero.
 
 Because **Steps** starts from zero each time, a daily count needs a saved total: keep today's total in [AppStorage](/components/storage#appstorage) under today's date, and add the new steps each time **Step** fires.
