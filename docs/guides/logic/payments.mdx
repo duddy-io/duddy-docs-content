@@ -32,9 +32,9 @@ by each store; see Google Play's and Apple's guides to testing in-app purchases.
 
 ## Before you start
 
-- **Turn Web off.** InAppPurchase is built for Android and iOS only, and a project that has never
-  chosen its platforms targets all three. Open **Settings → Project** and turn **Web** off under
-  **Target platforms**, or the import is refused.
+- **Sell on phones only.** InAppPurchase is built for Android and iOS. If your project also targets
+  the web, it imports all the same and does nothing there, so hide the shop in a web build or turn
+  **Web** off under **Target platforms** in **Settings → Project**.
 - **Create the products in each store** you sell in: in Play Console for Android and in App Store
   Connect for iPhone, as one-time (non-subscription) products. Give each a product ID, such as
   `remove_ads` or `coins_100`, and use the same IDs in both stores.
@@ -62,8 +62,9 @@ later, outside the checkout, such as one paid in cash. Make granting safe to rep
 **Consumable** applies to every purchase made through that InAppPurchase. With it on, a purchase is
 used up straight away so it can be bought again; with it off, the buyer owns the product for good.
 To sell both kinds, use two InAppPurchase components: one with **Consumable** off for unlocks and
-one with it on for coins, each loading its own product IDs. Keep a consumable's balance yourself,
-in AppStorage or on your own server.
+one with it on for coins. Load each product only in the component that sells it, and give each
+component its own **Purchased**. Keep a consumable's balance yourself, in AppStorage or on your own
+server.
 
 ## Restore purchases
 
@@ -109,9 +110,9 @@ through your own site.
 ## Troubleshooting
 
 <Accordion>
-  <AccordionItem value="import-web" title="This component is not built for Web, which this app targets. Turn Web off under Target platforms in Project settings, or choose another component.">
-    **Why:** InAppPurchase works on Android and iOS only, and the project still targets the web.
-    **Fix:** open **Settings → Project**, turn **Web** off under **Target platforms**, and import it again.
+  <AccordionItem value="import-web" title="InAppPurchase has no Web version, so it does nothing in the Web app.">
+    **Why:** InAppPurchase works on Android and iOS only, and this app is also built for the web. The web build goes on without it.
+    **Fix:** nothing is broken on phones. Hide the shop in the web app, or turn **Web** off under **Target platforms** in **Settings → Project** if you do not need one.
   </AccordionItem>
   <AccordionItem value="zero" title="Products Loaded gives 0">
     **Why:** the store found none of the IDs: they differ from the store's, the products are not active yet, or the store does not know this app's package name.

@@ -164,7 +164,7 @@ Count the person's steps with the phone's own step sensor, for a step counter or
 
 **Draws:** nothing (logic only) · **Platforms:** Android, iOS · **Android permissions:** `ACTIVITY_RECOGNITION` · **iOS asks:** "This app counts your steps to show your activity."
 
-Pedometer has no web version, so it can be imported only once **Web** is off under **Target platforms** in **Settings → Project**.
+Pedometer has no web version: in a web build it does nothing, and the rest of the app works as usual.
 
 | Property | Default | What it does |
 |---|---|---|
@@ -187,7 +187,7 @@ Tell whether something, such as the person's face or hand, is close to the scree
 
 **Draws:** nothing (logic only) · **Platforms:** Android, iOS
 
-ProximitySensor has no web version, so it can be imported only once **Web** is off under **Target platforms** in **Settings → Project**.
+ProximitySensor has no web version: in a web build it does nothing, and the rest of the app works as usual.
 
 | Property | Default | What it does |
 |---|---|---|
@@ -257,10 +257,10 @@ In **Scanned**, check whether **Content Kind** of value is `wifi`. If it is, sho
 
     **Fix:** call **Request Permission** and turn **Enabled** on right after it, without waiting for the answer: the count starts when the person allows it. If it still stays at 0, read **Permission Granted** and **Available** and tell the person which of the two is missing.
   </AccordionItem>
-  <AccordionItem value="not-web" title="This component is not built for Web, which this app targets. Turn Web off under Target platforms in Project settings, or choose another component.">
-    **Why:** Pedometer and ProximitySensor have Android and iOS versions only, and the project still builds for the web. A project that never chose its targets builds for all three.
+  <AccordionItem value="not-web" title="Pedometer has no Web version, so it does nothing in the Web app.">
+    **Why:** Pedometer and ProximitySensor have Android and iOS versions only, and this app is also built for the web.
 
-    **Fix:** open **Settings → Project**, switch **Web** off under **Target platforms**, save, and import the component again.
+    **Fix:** nothing is broken: the Android and iOS apps use them as designed. If you do not need a web app, switch **Web** off under **Target platforms** in **Settings → Project**.
   </AccordionItem>
   <AccordionItem value="shake" title="Shake fires when the phone is only carried, or never fires">
     **Why:** **Shake Threshold** does not suit the phone or the gesture.

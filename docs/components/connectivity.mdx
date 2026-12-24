@@ -131,7 +131,7 @@ Read the phone's Wi-Fi state, with signal strength, speed and band on Android.
 **Functions**
 - **Open Wifi Settings** (Android only): opens the Wi-Fi settings screen. From Android 10 an app cannot switch Wi-Fi on or off itself, so this is how the person changes network.
 
-An app that targets iOS cannot use the Android-only blocks: the iOS build is refused and names each one. See [Troubleshooting connectivity](#troubleshooting-connectivity).
+In the iOS app the Android-only blocks do nothing, and the iOS build names each one it finds. See [Troubleshooting connectivity](#troubleshooting-connectivity).
 
 ## Bluetooth
 
@@ -368,7 +368,7 @@ On iOS the app carries a network extension for the tunnel, and the build adds th
 
 Connect the phone to a WireGuard server from a configuration, show the tunnel's status and traffic, and make keys for a new peer.
 
-**Draws:** nothing (logic only) · **Platforms:** Android, iOS · **Android permissions:** `INTERNET`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE`
+**Draws:** nothing (logic only) · **Platforms:** Android 8 and newer, iOS · **Android permissions:** `INTERNET`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE`
 
 | Property | Default | What it does |
 |---|---|---|
@@ -439,10 +439,10 @@ The app calls **Pay** (orderId) with the order id from your server, and the outc
 
     **Fix:** use the `https://` address. Most APIs offer one.
   </AccordionItem>
-  <AccordionItem value="ios-blocks" title="Some blocks in this app's logic use features that iOS apps cannot do, so it could not be built.">
-    **Why:** a block uses a member that exists only on Android, such as WifiManager's **Signal Strength** or **Open Wifi Settings**. The message lists each one as screen › component.member. The build checks every block that uses the member, so wrapping it in an `if` does not help.
+  <AccordionItem value="ios-blocks" title="Some block features are not available in the iOS app, so the blocks using them do nothing there">
+    **Why:** a block uses a member that exists only on Android, such as WifiManager's **Signal Strength** or **Open Wifi Settings**. The build goes on and lists each one with its component and screens.
 
-    **Fix:** remove those blocks from the screens listed, or, if you do not need an iPhone app, switch **iOS** off under **Target platforms** in **Settings → Project**.
+    **Fix:** nothing is broken. On an iPhone such a value reads `0` or empty, so hide what would show it there, or remove the blocks.
   </AccordionItem>
   <AccordionItem value="socket" title="WebSocket messages stop arriving">
     **Why:** the connection closed, from either end, and a closed socket stays closed.

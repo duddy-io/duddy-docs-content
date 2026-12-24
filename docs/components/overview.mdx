@@ -100,9 +100,9 @@ Duddy's components are written for Android and iOS, and almost all of them also 
 | [AudioEffects](/components/media#audioeffects) | Yes | No | Yes |
 | FloatingWindow | Yes | No | No |
 
-A single property, event or function can be limited too. Its tooltip in the properties panel or the toolbox then says so, for example "Works on Android only." The **Light Icons** switch in a Screen's **Navigation Bar** group is one.
+A single property, event or function can be limited too. Its tooltip in the properties panel or the toolbox then says so, for example "Does nothing on iOS or Web." The **Light Icons** switch in a Screen's **Navigation Bar** group is one.
 
-Each project has **Target platforms** (Android, iOS and Web) in **Settings → Project → Build**, and a project that has never changed them targets all three. As the page says, components and blocks are checked against every platform you keep on: an import is refused when the component lacks one of them, and a build stops when the app uses something the platform being built cannot run. See [Project settings](/getting-started/project-settings).
+Each project has **Target platforms** (Android, iOS and Web) in **Settings → Project → Build**, and a project that has never changed them targets all three. A component that lacks one of them still imports, and the app is still built for all of them: on the platform it lacks, the component does nothing. The import dialog says so on its row, for example "Does nothing on Web.", and the build console names every part of the app this is true of. See [Project settings](/getting-started/project-settings).
 
 ## The component library
 
@@ -139,20 +139,15 @@ To jump to a section from the designer, hover a card in the component palette an
 
     **Fix:** press **Import component** at the foot of the palette and search for it, or ask the project's owner for write access. See [Import components](/guides/marketplace/import-components).
   </AccordionItem>
-  <AccordionItem value="import-platform" title="This component is not built for iOS, which this app targets.">
-    **Why:** the component has no version for one of the project's **Target platforms**. The message names the missing platform, such as iOS or Web.
+  <AccordionItem value="build-components" title="AdMobBanner has no Web version, so it does nothing in the Web app.">
+    **Why:** a screen holds a component with no version for the platform you are building. The build goes on without it and names each one with its screens. For several at once the line begins "Some components have no Web version".
 
-    **Fix:** if you do not need that platform, turn it off under **Target platforms** in **Settings → Project → Build**. Otherwise choose another component.
+    **Fix:** nothing is broken. If the screen needs something in that place on every platform, use a component that has a version for all of them.
   </AccordionItem>
-  <AccordionItem value="build-components" title="This app uses components that iOS apps cannot run, so it could not be built.">
-    **Why:** a screen holds a component with no version for the platform you are building. The message lists each one after **Affected:**.
+  <AccordionItem value="build-members" title="Navigation Bar Light Icons on Screen1 is not available in the iOS app, so the blocks using it do nothing there.">
+    **Why:** a block uses a property, event or function that the platform does not have, such as a Screen's navigation bar **Light Icons** on iOS. The build goes on, and that block does nothing: a value it would read is empty or `0`, and an event never fires.
 
-    **Fix:** remove those components from the screens listed, or build for the platforms they support.
-  </AccordionItem>
-  <AccordionItem value="build-members" title="Some blocks in this app's logic use features that iOS apps cannot do, so it could not be built.">
-    **Why:** a block uses a property, event or function that the platform does not have, such as a Screen's navigation bar **Light Icons** on iOS.
-
-    **Fix:** open the block editor on the screens listed and remove those blocks, or guard them so they only run where they are supported, then build again.
+    **Fix:** nothing is broken. Check that the screen still makes sense there without it, and take another way if it does not.
   </AccordionItem>
 </Accordion>
 
