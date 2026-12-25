@@ -66,10 +66,16 @@ that.
 ## Open the right screen from a tapped notification
 
 **Notification Tapped**, which gives the notification's `id`, fires when a tap on one of your
-notifications opens the app. On Android the tap opens the app on its entry screen, and only a
-LocalNotifications on that screen hears it, so put one there and use the id to open the right
-screen with `open another screen with start value`. Delivery of the tap is best effort on both
-platforms, so the screen must also make sense without it.
+notifications opens the app or brings it back. Put a LocalNotifications on the first screen people
+stay on, such as your home screen, and use the id to open the right screen with
+`open another screen with start value`.
+
+On Android a tap brings the app back to its first screen and closes the screens over it. The event
+fires once, on the first screen from there that has a handler for it, so a splash or a sign-in
+screen that comes before does not matter: the tap waits up to ten minutes. On iPhone the app stays on the screen it was on and the
+event fires there, so put the component on every screen that should react; a tap that starts the app
+can be missed when a splash comes first. Delivery is best effort on both platforms, so the app must
+also make sense without it.
 
 ## Receive push notifications
 
@@ -82,7 +88,7 @@ Firebase Cloud Messaging: from the Firebase console, a Cloud Function or your ow
 </Callout>
 
 <Steps>
-  <Step>Import **FirebaseNotifications** and put it on your entry screen, which is where a tapped push opens the app.</Step>
+  <Step>Import **FirebaseNotifications** and put it on the first screen people stay on, such as your home screen. A tapped push is handled there, even when the app opens on a splash.</Step>
   <Step>Add a **LocalNotifications** to the same screen and call its **Request Permission** at a sensible moment. FirebaseNotifications does not ask on its own, and on Android 13 and later a push stays out of sight until notifications are allowed.</Step>
   <Step>Handle **Token Received**, which gives `token`. The component asks Firebase for it when the screen opens, and Firebase may change it later. Save it where your server can read it, such as the user's document in Firestore.</Step>
   <Step>Send a test message to that token from the Messaging page of the Firebase console.</Step>
@@ -156,9 +162,9 @@ for ordinary reminders.
     **Why:** it fires only while a screen with FirebaseNotifications is open. Pushes that arrive while the app is closed go to the tray.
     **Fix:** handle **Notification Opened** for the tap that opens the app.
   </AccordionItem>
-  <AccordionItem value="tapped" title="Notification Tapped does not fire">
-    **Why:** on Android the tap opens the app on its entry screen, and only a LocalNotifications on that screen hears it. Delivery is best effort.
-    **Fix:** put a LocalNotifications on the entry screen and handle the event there.
+  <AccordionItem value="tapped" title="Notification Tapped or Notification Opened does not fire">
+    **Why:** each fires only on a screen that has the component and a handler for it. Older versions of both components never fired them on Android, and on iPhone they stopped once a second screen with the component had closed.
+    **Fix:** handle the event on the first screen people stay on, such as your home screen. If the **Add components** dialog lists the component under **Updates available**, press **Update** and build the app again.
   </AccordionItem>
 </Accordion>
 

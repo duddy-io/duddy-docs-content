@@ -41,7 +41,7 @@ moment. That is why most edits need no rebuild, and why a few do.
   out, with the tooltip "Read-only: Live test disabled".
 - **The platform switched on** under **Target platforms** in
   [Project settings](/getting-started/project-settings).
-- **For Android:** any Android phone.
+- **For Android:** a phone with Android 7 or newer.
 - **For iOS:** an iPhone registered to your Apple Developer account, a plan that includes iOS
   builds and a connected Apple key. An iOS test app is signed ad hoc, exactly like a release
   build, so it installs only on registered iPhones. [iOS builds](/build/ios-builds) lists what
@@ -105,6 +105,9 @@ current one on it." Install the new build on that phone to clear it.
 The **Device log** at the bottom of the panel shows log lines and errors from the app running on
 your paired phones. An error names the screen it happened on. Select it to open that screen in the
 designer, and the block that caused it when the app knows which one.
+
+When a loop writes hundreds of lines at once, the log shows the first twenty and then about ten a
+second. It says how many lines were left out.
 
 ## Manage paired phones
 

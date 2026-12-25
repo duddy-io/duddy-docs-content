@@ -86,13 +86,13 @@ A text field the person types into: on one line, or on several with **Input Type
 | **Hint**: **Text** | `Enter text` | The placeholder shown while the field is empty. Blocks call it **Hint Text**. |
 | **Input Type** | Text | What the field collects, which picks the keyboard and the autofill hint: **Text**, **Password**, **Email**, **Number**, **Decimal**, **Phone**, **URL** or **Multiline**. **Password** hides what is typed. |
 | **Show Text** | off | Reveals the characters of a **Password** field. |
-| **Error**, **Error Message** | off, empty | The error state and the message under the field. Setting a message turns the error state on; an empty message clears it. Typing clears it too. |
+| **Error**, **Error Message** | off, empty | The error state and the message under the field. Setting a message turns the error state on; an empty message clears it. Typing clears it too, and so does a **Text** your blocks write into the empty field. Turning **Error** on again brings back the last message. |
 | **Left Icon**, **Right Icon** | none | Icons inside the field at each end, such as a search glass or an eye. |
 | **Focus Stroke Color** | `primary` | The border colour while the person is typing. |
 | **Enabled** | on | Off stops the field taking input. |
 
 **Events**
-- **Text Changed** (value): on every keystroke, and when your logic sets a **Text** that differs from the field's, with the full text now in the field.
+- **Text Changed** (value): on every keystroke, and when your logic sets a **Text** that differs from the field's, with the full text now in the field. Its blocks may write the text back in another form, such as capitals or a card number in groups of four: the cursor stays where the person is typing, and a number keeps the decimal point they have just typed.
 - **Focus**: the field gained focus and the keyboard opened.
 - **Blur**: the field lost focus. Check what was typed here.
 - **Submit**: the person pressed the keyboard's Done or Search key.

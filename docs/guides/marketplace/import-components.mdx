@@ -12,8 +12,9 @@ use its blocks in your logic.
 ## Before you start
 
 - **You need edit access** to the project. People with view access do not see the import button.
-- **Check your target platforms.** A component must be built for every platform your project
-  targets. Choose them under **Target platforms** in [Project settings](/getting-started/project-settings).
+- **Check where it works.** A component may be built for fewer platforms than your project
+  targets. It imports all the same and does nothing on the others; its row in the dialog says so,
+  for example "Does nothing on Web."
 - **Paid components** need a plan that includes premium components, and enough credits to buy them.
   See [Plans and limits](/account/plans-and-limits).
 
@@ -65,9 +66,8 @@ be removed.
 ## When Vibe mode imports for you
 
 When you ask Vibe mode for something a built-in component cannot do, it can import a free component
-from the marketplace, and only one your target platforms can build. If you never chose target
-platforms and the component is built for fewer of them, the import narrows your targets to match,
-and the reply tells you.
+from the marketplace. One that is built for fewer platforms than your app does nothing on the
+others, and your target platforms stay as you chose them.
 
 ## Troubleshooting
 
@@ -76,7 +76,7 @@ and the reply tells you.
 | **That component is no longer available in the marketplace.** | Its author or Duddy withdrew it. Choose another component. |
 | **You don't have enough credits to buy this component.** | Top up or wait for your credits, then import again. |
 | **Paid marketplace components aren't included in your plan. Upgrade to import premium components.** | Your plan does not include premium components. See [Plans and limits](/account/plans-and-limits). |
-| **This component is not built for Web, which this app targets.** | Turn that platform off under **Target platforms** in Project settings, or choose another component. |
+| **Does nothing on Web.** | A note, not a fault: the component has no version for that platform. Everything else in the app works there. |
 | **This component is still used on Home.** | Delete it from the screens named, then remove it from your palette. |
 
 <Callout type="warning">

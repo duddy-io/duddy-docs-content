@@ -1,13 +1,14 @@
 ---
-title: "Payments: sell in-app purchases"
-description: "Sell digital products and consumables in your app with the InAppPurchase component, on Google Play Billing and StoreKit: load prices, buy, grant and restore."
+title: "Payments: in-app purchases, cards and UPI"
+description: "Sell digital products with the InAppPurchase component on Google Play Billing and StoreKit, and take card, UPI or PayPal payments for goods and services."
 isNew: true
 ---
 
-Duddy apps take payments through the stores' own in-app purchase systems, Google Play Billing on
-Android and StoreKit on iPhone, with the [InAppPurchase](/components/other#inapppurchase)
+Duddy apps sell digital products through the stores' own in-app purchase systems, Google Play
+Billing on Android and StoreKit on iPhone, with the [InAppPurchase](/components/other#inapppurchase)
 component. The store shows the checkout and takes the payment; your app loads the products, starts
-a purchase and unlocks what was bought.
+a purchase and unlocks what was bought. For physical goods and services, an app can take a card,
+UPI or PayPal payment instead: see [Take a card, UPI or PayPal payment](#take-a-card-upi-or-paypal-payment).
 
 ## What you can sell
 
@@ -16,7 +17,7 @@ a purchase and unlocks what was bought.
 | A permanent unlock, such as removing ads or a pro feature | Yes, with InAppPurchase and **Consumable** off. |
 | Something used up and bought again, such as coins or extra lives | Yes, with InAppPurchase and **Consumable** on. |
 | An auto-renewing subscription | No. InAppPurchase sells one-off products only. |
-| Physical goods or services paid by card, UPI or PayPal | Not yet. The Stripe, Razorpay and PayPal components in the component library cannot be given their keys yet, so they cannot take a payment. |
+| Physical goods or services paid by card, UPI or PayPal | Yes, with StripePayment, RazorpayPayment or PaypalPayment, your own account there and a server that creates each order. |
 
 <Callout type="warning" title="Selling needs a store build">
   In-app purchases are paid through Google Play or the App Store, so customers can only buy in a
@@ -31,9 +32,9 @@ by each store; see Google Play's and Apple's guides to testing in-app purchases.
 
 ## Before you start
 
-- **Turn Web off.** InAppPurchase is built for Android and iOS only, and a project that has never
-  chosen its platforms targets all three. Open **Settings → Project** and turn **Web** off under
-  **Target platforms**, or the import is refused.
+- **Sell on phones only.** InAppPurchase is built for Android and iOS. If your project also targets
+  the web, it imports all the same and does nothing there, so hide the shop in a web build or turn
+  **Web** off under **Target platforms** in **Settings → Project**.
 - **Create the products in each store** you sell in: in Play Console for Android and in App Store
   Connect for iPhone, as one-time (non-subscription) products. Give each a product ID, such as
   `remove_ads` or `coins_100`, and use the same IDs in both stores.
@@ -52,17 +53,25 @@ by each store; see Google Play's and Apple's guides to testing in-app purchases.
 </Steps>
 
 Grant items only in **Purchased** and **Purchase Restored**, never when the buy button is tapped.
-On iPhone, **Purchased** can also fire when the screen opens, for a purchase the store completed
-outside the checkout, such as one approved later. Make granting safe to repeat: check `productId`,
-then set "owned" to true rather than adding to a count twice.
+**Purchased** can also fire soon after the shop opens, or as the buyer comes back to it, for a
+purchase that was paid or approved later, outside the checkout, such as one paid in cash. When
+someone buys several of a product at once, it fires once for each. Make granting safe to repeat:
+check `productId`, then set "owned" to true rather than adding to a count twice.
+
+Handle **Purchased** on the screen that sells. It fires on the screen in front, in the InAppPurchase
+that loaded the product. If your shop screen has no **Purchased** handler, it fires on the next screen
+that has one, provided the InAppPurchase there loaded the same product or loads none at all, and until
+then the buyer cannot buy that product again.
 
 ### Permanent unlocks and consumables together
 
 **Consumable** applies to every purchase made through that InAppPurchase. With it on, a purchase is
 used up straight away so it can be bought again; with it off, the buyer owns the product for good.
 To sell both kinds, use two InAppPurchase components: one with **Consumable** off for unlocks and
-one with it on for coins, each loading its own product IDs. Keep a consumable's balance yourself,
-in AppStorage or on your own server.
+one with it on for coins. Load each product only in the component that sells it, and give each
+component its own **Purchased**. If your blocks change **Consumable**, change it before **Buy** and
+leave it until **Purchased** has run. Keep a consumable's balance yourself, in AppStorage or on your own
+server.
 
 ## Restore purchases
 
@@ -83,12 +92,34 @@ when bought, so they do not come back this way.
   They keep the list with your project, but InAppPurchase uses the IDs you pass to **Load Products**.
 </Callout>
 
+## Take a card, UPI or PayPal payment
+
+For physical goods and services, use the payment company you have an account with. Google Play and
+the App Store want digital goods sold through their own purchase systems; use InAppPurchase for those.
+
+| Component | Key to enter | What your server does | Trying it without money |
+|---|---|---|---|
+| [RazorpayPayment](/components/connectivity#razorpaypayment) | **Razorpay Key ID** | Creates an order with Razorpay's Orders API. | A key that begins with `rzp_test_`. With a test key you can leave the order ID empty and try the checkout before you have a server. |
+| [StripePayment](/components/connectivity#stripepayment) | **Stripe Publishable Key** | Creates a PaymentIntent and sends the app its client secret. | A key that begins with `pk_test_`, with Stripe's test cards. |
+| [PaypalPayment](/components/connectivity#paypalpayment) | **PayPal Client ID** | Creates an order with PayPal's Orders API. | Not available. The component always talks to the live service. |
+
+<Steps>
+  <Step>Open **Settings → Integrations → Payments**, enter the key and press **Save**. These are public keys. Never enter a secret key: anyone who has your app can read what you save here.</Step>
+  <Step>Import the component and drag it onto the checkout screen.</Step>
+  <Step>In the pay button's **Click**, ask your server for the order with [HttpRequest](/components/connectivity#httprequest), then call **Pay** with the ID it answers.</Step>
+  <Step>Show the result from **Succeeded**, **Cancelled** and **Failed**. Mark the order as paid on your server, after it has checked the payment with the payment company, not in the app.</Step>
+</Steps>
+
+Keys are read when an app is built, so build again after you change one. The checkout opens in
+Android and iPhone apps. In a web build **Pay** always ends in **Failed**, so take web payments
+through your own site.
+
 ## Troubleshooting
 
 <Accordion>
-  <AccordionItem value="import-web" title="This component is not built for Web, which this app targets. Turn Web off under Target platforms in Project settings, or choose another component.">
-    **Why:** InAppPurchase works on Android and iOS only, and the project still targets the web.
-    **Fix:** open **Settings → Project**, turn **Web** off under **Target platforms**, and import it again.
+  <AccordionItem value="import-web" title="InAppPurchase has no Web version, so it does nothing in the Web app.">
+    **Why:** InAppPurchase works on Android and iOS only, and this app is also built for the web. The web build goes on without it.
+    **Fix:** nothing is broken on phones. Hide the shop in the web app, or turn **Web** off under **Target platforms** in **Settings → Project** if you do not need one.
   </AccordionItem>
   <AccordionItem value="zero" title="Products Loaded gives 0">
     **Why:** the store found none of the IDs: they differ from the store's, the products are not active yet, or the store does not know this app's package name.
@@ -107,8 +138,8 @@ when bought, so they do not come back this way.
     **Fix:** pass your product IDs, separated by commas.
   </AccordionItem>
   <AccordionItem value="stripe" title="Stripe publishable key is not configured for this project">
-    **Why:** StripePayment, RazorpayPayment and PaypalPayment need keys that no setting in the designer can store yet. Razorpay reports "Razorpay is not configured for this project." and PayPal "PayPal is not configured for this project".
-    **Fix:** remove the component. For digital goods, use InAppPurchase as this page shows.
+    **Why:** the app was built before the key was saved. Razorpay reports "Razorpay is not configured for this project." and PayPal "PayPal is not configured for this project".
+    **Fix:** enter the key under **Settings → Integrations → Payments**, press **Save** and build again.
   </AccordionItem>
 </Accordion>
 

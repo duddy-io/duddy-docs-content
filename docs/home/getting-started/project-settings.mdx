@@ -35,7 +35,7 @@ Four tabs, one Save. Everything here is required before a store build makes sens
 | **Version name** | What people read on the store listing: `1.0.0`, `2.4`, anything you like. |
 | **Target SDK** | The Android API level the app is built against. Keep this at the newest level your app works on; stores enforce a floor. |
 | **Min SDK** | The oldest Android version the app installs on. Min SDK 21 reaches roughly 99% of active Android devices. |
-| **Target platforms** | Which of Android, iOS and Web this app is built for. Components and blocks are checked against every platform you keep on, so switch one off if you will never ship there: at least one stays on. |
+| **Target platforms** | Which of Android, iOS and Web this app is built for. A component that only works on some platforms does nothing on the others. Switch one off if you will never ship there: at least one stays on. |
 
 ### Assets
 
@@ -139,6 +139,7 @@ which is why several components share one field rather than each carrying its ow
 | **Pixabay** | Royalty-free photos and illustrations in the asset picker. |
 | **Ads** | AdMob app ID, Meta app ID and client token. Without an AdMob ID, builds fall back to Google's official test unit. |
 | **In-App Purchases** | The product and subscription IDs sold through the App Store and Play Store. |
+| **Payments** | The public keys of Razorpay, Stripe and PayPal. See [Payments](/guides/logic/payments). Secret keys stay on your own server. |
 
 <Callout type="danger" title="Firebase has no fallback">
   A project using a Firebase component with no config file fails the build with an explicit

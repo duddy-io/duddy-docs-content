@@ -158,6 +158,18 @@ push to the app instead of the app asking again and again.
 
 A connection nobody closes is a battery cost nobody sees.
 
+To stay connected when the network or the server drops out, connect again from **Connection Closed**:
+
+<Steps>
+  <Step>Add a [Clock](/components/other#clock) with **Timer Interval** `5000`, **Fire Once** on and **Enabled** off.</Step>
+  <Step>Make a variable `leaving` that is false, and set it to true right before you call **Disconnect** yourself. **Connection Closed** fires then too.</Step>
+  <Step>In **Connection Closed**, if `leaving` is false, turn the Clock's **Enabled** on.</Step>
+  <Step>In the Clock's **Fire**, call **Connect**.</Step>
+</Steps>
+
+Do this in **Connection Closed**, not in **Error Occurred**: a server that ends the connection politely
+causes no error, and after an error **Connection Closed** fires as well.
+
 ## Check the connection first
 
 [NetworkTools](/components/connectivity#networktools) tells you whether the phone is online before

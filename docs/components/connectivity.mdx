@@ -23,9 +23,9 @@ None of them is in a new project. Add one with **Import component** at the foot 
 | [Biometric](#biometric) | Asks for the fingerprint or face unlock before showing something. | Logic only |
 | [OpenVPN](#openvpn) | Connects an OpenVPN tunnel from a profile. | Logic only |
 | [WireGuardVPN](#wireguardvpn) | Connects a WireGuard tunnel from a configuration. | Logic only |
-| [StripePayment](#stripepayment) | Stripe card checkout. Not usable yet. | Logic only |
-| [RazorpayPayment](#razorpaypayment) | Razorpay checkout. Not usable yet. | Logic only |
-| [PaypalPayment](#paypalpayment) | PayPal checkout. Not usable yet. | Logic only |
+| [StripePayment](#stripepayment) | Stripe card checkout. Needs a publishable key and your own server. | Logic only |
+| [RazorpayPayment](#razorpaypayment) | Razorpay checkout for cards, UPI and wallets. Needs a Key ID. | Logic only |
+| [PaypalPayment](#paypalpayment) | PayPal checkout. Needs a live client ID and your own server. | Logic only |
 
 ## HttpRequest
 
@@ -85,15 +85,15 @@ Keep a two-way connection open to a WebSocket server, so the server can send tex
 **Events**
 - **Connection Established**: the connection is open and messages can be sent.
 - **Message Received** (message): a text message arrived. Binary messages are not delivered.
-- **Connection Closed**: the connection ended, whether the app or the server closed it.
-- **Error Occurred** (error): connecting or sending failed.
+- **Connection Closed**: the connection ended, whether the app, the server or a lost network ended it. It also fires after your own **Disconnect**.
+- **Error Occurred** (error): connecting failed, or the connection broke off. **Connection Closed** follows, except for an empty or wrong address, which never opened a connection.
 
 **Functions**
 - **Connect**: opens the connection to **URL**. An empty or unreadable address fires **Error Occurred** instead.
 - **Send Message** (message): sends one text message. While the connection is not open, nothing is sent and no event fires.
 - **Disconnect**: closes the connection, which fires **Connection Closed**.
 
-After **Connection Closed**, call **Connect** again to reopen it.
+A closed connection stays closed until you call **Connect** again. [Use a WebSocket for live updates](/guides/logic/data-and-apis#use-a-websocket-for-live-updates) shows how an app stays connected.
 
 ## NetworkTools
 
@@ -108,11 +108,13 @@ Find out whether the phone can reach the internet, over what kind of connection,
 **Read from blocks:** **Connected** (true when the internet can be reached), **Connection Type** (`WiFi`, `Cellular`, `Ethernet`, `VPN`, `Other` or `None`), **Metered** (true on mobile data or a metered hotspot).
 
 **Events** (only while **Monitoring** is on)
-- **Connected** (connectionType): the phone came online.
-- **Disconnected**: the phone lost its internet connection.
+- **Connected** (connectionType): the phone is online. It fires once as the watching begins, when the phone comes online, and when it moves to another kind of connection, such as from Wi-Fi to mobile data.
+- **Disconnected**: the phone has no connection left. On Android it can fire about a second later, because a phone that leaves one network often joins another.
 
 **Functions**
 - **Check Connection**: returns true or false straight away, without waiting for an event.
+
+When the phone is offline as **Monitoring** is turned on, no event fires until it comes online, so use **Check Connection** first.
 
 ## WifiManager
 
@@ -131,7 +133,7 @@ Read the phone's Wi-Fi state, with signal strength, speed and band on Android.
 **Functions**
 - **Open Wifi Settings** (Android only): opens the Wi-Fi settings screen. From Android 10 an app cannot switch Wi-Fi on or off itself, so this is how the person changes network.
 
-An app that targets iOS cannot use the Android-only blocks: the iOS build is refused and names each one. See [Troubleshooting connectivity](#troubleshooting-connectivity).
+In the iOS app the Android-only blocks do nothing, and the iOS build names each one it finds. See [Troubleshooting connectivity](#troubleshooting-connectivity).
 
 ## Bluetooth
 
@@ -258,7 +260,7 @@ Post a notification from the app itself, straight away or after a delay, even if
 **Events**
 - **Permission Granted**: notifications are allowed, or already were.
 - **Permission Denied**: the person refused, or switched notifications off in settings. Nothing posts until they are allowed.
-- **Notification Tapped** (id): the person tapped one of the app's notifications and it reopened the app. It is delivered when the screen holding this component is next created, so put the component on the screen that should react.
+- **Notification Tapped** (id): the person tapped one of the app's notifications, and it opened the app or brought it back. It fires on the screen in front, so put the component and a handler on every screen that should react. See [Open the right screen from a tapped notification](/guides/logic/notifications#open-the-right-screen-from-a-tapped-notification).
 
 **Functions**
 - **Request Permission**: asks to allow notifications. On Android 13 and later this shows the system prompt.
@@ -368,7 +370,7 @@ On iOS the app carries a network extension for the tunnel, and the build adds th
 
 Connect the phone to a WireGuard server from a configuration, show the tunnel's status and traffic, and make keys for a new peer.
 
-**Draws:** nothing (logic only) · **Platforms:** Android, iOS · **Android permissions:** `INTERNET`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE`
+**Draws:** nothing (logic only) · **Platforms:** Android 8 and newer, iOS · **Android permissions:** `INTERNET`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE`
 
 | Property | Default | What it does |
 |---|---|---|
@@ -390,31 +392,31 @@ As with OpenVPN, the iOS app carries a network extension, and a private key type
 
 Take a card payment through Stripe's payment sheet, for an order your own server creates as a Stripe PaymentIntent.
 
-**Status:** not usable yet. StripePayment reads a Stripe publishable key from the project, and no setting in the designer stores one today. In a built app **Ready** stays false and **Pay** fails with "Stripe is not ready". The [Payments](/guides/logic/payments) guide covers the ways to take payments that work today.
+**Key:** enter your publishable key as **Stripe Publishable Key** under **Settings → Integrations → Payments** and build again. Without one, **Ready** stays false and **Pay** fails with "Stripe is not ready". With a key that begins with `pk_test_` no money moves and only Stripe's test cards work. Never enter a secret key: whatever you save there can be read by anyone who has your app. See [Payments](/guides/logic/payments).
 
 **Draws:** nothing (logic only) · **Platforms:** Android, iOS · **Android permissions:** `INTERNET`
 
-As designed, your server creates the PaymentIntent, the app passes its client secret to **Pay** (clientSecret), and the outcome arrives as **Succeeded** (paymentIntentId), **Cancelled** or **Failed** (message). **Amount**, **Currency** and **Description** are for display only; the charge is whatever your server's PaymentIntent says.
+Your server creates the PaymentIntent, the app passes its client secret to **Pay** (clientSecret), and the outcome arrives as **Succeeded** (paymentIntentId), **Cancelled** or **Failed** (message). **Amount**, **Currency** and **Description** are for display only; the charge is whatever your server's PaymentIntent says.
 
 ## RazorpayPayment
 
 Take a card, UPI or wallet payment through Razorpay's checkout, for an order your own server creates with Razorpay's Orders API.
 
-**Status:** not usable yet. RazorpayPayment reads a Razorpay Key ID from the project, and no setting in the designer stores one today, although its error message points to **Integrations**. In a built app **Ready** stays false and **Pay** fails with "Razorpay is not configured for this project." See [Payments](/guides/logic/payments) for what works today.
+**Key:** enter your Key ID as **Razorpay Key ID** under **Settings → Integrations → Payments** and build again. Without one, **Ready** stays false and **Pay** fails with "Razorpay is not configured for this project." With a key that begins with `rzp_test_` no money moves. The key secret belongs on your server, never in the app. See [Payments](/guides/logic/payments).
 
 **Draws:** nothing (logic only) · **Platforms:** Android, iOS · **Android permissions:** `INTERNET`, `ACCESS_NETWORK_STATE`
 
-As designed, the app sets **Amount** (in rupees, such as `149.50`), **Currency** (default `INR`) and **Description**, then calls **Pay** (orderId) with the order id from your server. The outcome arrives as **Succeeded** (paymentId), **Cancelled** or **Failed** (message); verify the payment on your server before you grant the order.
+The app sets **Amount** (in rupees, such as `149.50`), **Currency** (default `INR`) and **Description**, then calls **Pay** (orderId) with the order id from your server. A test key also takes an empty order id, so you can try the checkout before you have a server; a live key does not. The outcome arrives as **Succeeded** (paymentId), **Cancelled** or **Failed** (message); on iPhone, closing the checkout arrives as **Failed** too. Verify the payment on your server before you grant the order.
 
 ## PaypalPayment
 
 Approve a PayPal order that your own server created.
 
-**Status:** not usable yet. PaypalPayment reads a PayPal client ID from the project, and no setting in the designer stores one today. In a built app **Ready** stays false and **Pay** fails with "PayPal is not ready". See [Payments](/guides/logic/payments) for what works today.
+**Key:** enter the client ID of your live PayPal app as **PayPal Client ID** under **Settings → Integrations → Payments** and build again. Without one, **Ready** stays false and **Pay** fails with "PayPal is not ready". A sandbox ID does not work in a built app, so test with a small real order and refund it. See [Payments](/guides/logic/payments).
 
 **Draws:** nothing (logic only) · **Platforms:** Android, iOS · **Android permissions:** `INTERNET`
 
-As designed, the app calls **Pay** (orderId) with the order id from your server, and the outcome arrives as **Succeeded** (orderId), **Cancelled** or **Failed** (message). **Amount**, **Currency** and **Description** are for your own checkout screen; PayPal charges what your server put in the order.
+The app calls **Pay** (orderId) with the order id from your server, and the outcome arrives as **Succeeded** (orderId), **Cancelled** or **Failed** (message). **Amount**, **Currency** and **Description** are for your own checkout screen; PayPal charges what your server put in the order.
 
 ## Troubleshooting connectivity
 
@@ -439,15 +441,15 @@ As designed, the app calls **Pay** (orderId) with the order id from your server,
 
     **Fix:** use the `https://` address. Most APIs offer one.
   </AccordionItem>
-  <AccordionItem value="ios-blocks" title="Some blocks in this app's logic use features that iOS apps cannot do, so it could not be built.">
-    **Why:** a block uses a member that exists only on Android, such as WifiManager's **Signal Strength** or **Open Wifi Settings**. The message lists each one as screen › component.member. The build checks every block that uses the member, so wrapping it in an `if` does not help.
+  <AccordionItem value="ios-blocks" title="Some block features are not available in the iOS app, so the blocks using them do nothing there">
+    **Why:** a block uses a member that exists only on Android, such as WifiManager's **Signal Strength** or **Open Wifi Settings**. The build goes on and lists each one with its component and screens.
 
-    **Fix:** remove those blocks from the screens listed, or, if you do not need an iPhone app, switch **iOS** off under **Target platforms** in **Settings → Project**.
+    **Fix:** nothing is broken. On an iPhone such a value reads `0` or empty, so hide what would show it there, or remove the blocks.
   </AccordionItem>
   <AccordionItem value="socket" title="WebSocket messages stop arriving">
     **Why:** the connection closed, from either end, and a closed socket stays closed.
 
-    **Fix:** handle **Connection Closed** and call **Connect** again, after a short delay if the server is down.
+    **Fix:** handle **Connection Closed** and call **Connect** again a few seconds later. [Use a WebSocket for live updates](/guides/logic/data-and-apis#use-a-websocket-for-live-updates) has the steps.
   </AccordionItem>
 </Accordion>
 
