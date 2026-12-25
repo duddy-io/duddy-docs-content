@@ -85,15 +85,15 @@ Keep a two-way connection open to a WebSocket server, so the server can send tex
 **Events**
 - **Connection Established**: the connection is open and messages can be sent.
 - **Message Received** (message): a text message arrived. Binary messages are not delivered.
-- **Connection Closed**: the connection ended, whether the app or the server closed it.
-- **Error Occurred** (error): connecting or sending failed.
+- **Connection Closed**: the connection ended, whether the app, the server or a lost network ended it. It also fires after your own **Disconnect**.
+- **Error Occurred** (error): connecting failed, or the connection broke off. **Connection Closed** follows, except for an empty or wrong address, which never opened a connection.
 
 **Functions**
 - **Connect**: opens the connection to **URL**. An empty or unreadable address fires **Error Occurred** instead.
 - **Send Message** (message): sends one text message. While the connection is not open, nothing is sent and no event fires.
 - **Disconnect**: closes the connection, which fires **Connection Closed**.
 
-After **Connection Closed**, call **Connect** again to reopen it.
+A closed connection stays closed until you call **Connect** again. [Use a WebSocket for live updates](/guides/logic/data-and-apis#use-a-websocket-for-live-updates) shows how an app stays connected.
 
 ## NetworkTools
 
@@ -108,11 +108,13 @@ Find out whether the phone can reach the internet, over what kind of connection,
 **Read from blocks:** **Connected** (true when the internet can be reached), **Connection Type** (`WiFi`, `Cellular`, `Ethernet`, `VPN`, `Other` or `None`), **Metered** (true on mobile data or a metered hotspot).
 
 **Events** (only while **Monitoring** is on)
-- **Connected** (connectionType): the phone came online.
-- **Disconnected**: the phone lost its internet connection.
+- **Connected** (connectionType): the phone is online. It fires once as the watching begins, when the phone comes online, and when it moves to another kind of connection, such as from Wi-Fi to mobile data.
+- **Disconnected**: the phone has no connection left. On Android it can fire about a second later, because a phone that leaves one network often joins another.
 
 **Functions**
 - **Check Connection**: returns true or false straight away, without waiting for an event.
+
+When the phone is offline as **Monitoring** is turned on, no event fires until it comes online, so use **Check Connection** first.
 
 ## WifiManager
 
@@ -258,7 +260,7 @@ Post a notification from the app itself, straight away or after a delay, even if
 **Events**
 - **Permission Granted**: notifications are allowed, or already were.
 - **Permission Denied**: the person refused, or switched notifications off in settings. Nothing posts until they are allowed.
-- **Notification Tapped** (id): the person tapped one of the app's notifications and it reopened the app. It is delivered when the screen holding this component is next created, so put the component on the screen that should react.
+- **Notification Tapped** (id): the person tapped one of the app's notifications, and it opened the app or brought it back. It fires on the screen in front, so put the component and a handler on every screen that should react. See [Open the right screen from a tapped notification](/guides/logic/notifications#open-the-right-screen-from-a-tapped-notification).
 
 **Functions**
 - **Request Permission**: asks to allow notifications. On Android 13 and later this shows the system prompt.
@@ -447,7 +449,7 @@ The app calls **Pay** (orderId) with the order id from your server, and the outc
   <AccordionItem value="socket" title="WebSocket messages stop arriving">
     **Why:** the connection closed, from either end, and a closed socket stays closed.
 
-    **Fix:** handle **Connection Closed** and call **Connect** again, after a short delay if the server is down.
+    **Fix:** handle **Connection Closed** and call **Connect** again a few seconds later. [Use a WebSocket for live updates](/guides/logic/data-and-apis#use-a-websocket-for-live-updates) has the steps.
   </AccordionItem>
 </Accordion>
 

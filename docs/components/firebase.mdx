@@ -181,7 +181,7 @@ Receive push notifications sent through Firebase Cloud Messaging, get the phone'
 **Events**
 - **Token Received** (token): the phone's push token is ready, or Firebase replaced it. Save it on your server, or in Firestore under the person's uid, to send to this phone.
 - **Notification Received** (title, body, dataJson): a push arrived while the screen holding this component is open.
-- **Notification Opened** (title, body, dataJson): the person opened the app by tapping a push. It fires once; use dataJson to open the right screen.
+- **Notification Opened** (title, body, dataJson): the person opened the app by tapping a push. It fires on the screen in front, so put the component and a handler on every screen that should react; use dataJson to open the right screen.
 - **Subscribe Success** (topic) and **Subscribe Failed** (topic, error): the answer to **Subscribe To Topic**.
 
 **Functions**

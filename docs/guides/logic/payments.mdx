@@ -53,9 +53,15 @@ by each store; see Google Play's and Apple's guides to testing in-app purchases.
 </Steps>
 
 Grant items only in **Purchased** and **Purchase Restored**, never when the buy button is tapped.
-**Purchased** can also fire soon after the shop opens, for a purchase that was paid or approved
-later, outside the checkout, such as one paid in cash. Make granting safe to repeat: check
-`productId`, then set "owned" to true rather than adding to a count twice.
+**Purchased** can also fire soon after the shop opens, or as the buyer comes back to it, for a
+purchase that was paid or approved later, outside the checkout, such as one paid in cash. When
+someone buys several of a product at once, it fires once for each. Make granting safe to repeat:
+check `productId`, then set "owned" to true rather than adding to a count twice.
+
+Handle **Purchased** on the screen that sells. It fires on the screen in front, in the InAppPurchase
+that loaded the product. If your shop screen has no **Purchased** handler, it fires on the next screen
+that has one, provided the InAppPurchase there loaded the same product or loads none at all, and until
+then the buyer cannot buy that product again.
 
 ### Permanent unlocks and consumables together
 
@@ -63,7 +69,8 @@ later, outside the checkout, such as one paid in cash. Make granting safe to rep
 used up straight away so it can be bought again; with it off, the buyer owns the product for good.
 To sell both kinds, use two InAppPurchase components: one with **Consumable** off for unlocks and
 one with it on for coins. Load each product only in the component that sells it, and give each
-component its own **Purchased**. Keep a consumable's balance yourself, in AppStorage or on your own
+component its own **Purchased**. If your blocks change **Consumable**, change it before **Buy** and
+leave it until **Purchased** has run. Keep a consumable's balance yourself, in AppStorage or on your own
 server.
 
 ## Restore purchases
